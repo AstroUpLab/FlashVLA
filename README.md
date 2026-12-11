@@ -10,6 +10,8 @@
 
 <sup>\*</sup>Work done at AstroUp Lab (向上跃升). &nbsp; <sup>&dagger;</sup>Corresponding author: `lijianing@pku.edu.cn`
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.14717-b31b1b.svg)](https://arxiv.org/abs/2612.14717)
+[![PDF](https://img.shields.io/badge/Paper-PDF-red.svg)](https://arxiv.org/pdf/2612.14717)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4+-ee4c2c.svg)](https://pytorch.org/)
@@ -196,7 +198,8 @@ If you find FlashVLA useful in your research, please cite:
 @article{wang2026flashvla,
   title={FlashVLA: Wiener-Gated Asynchronous Event-VLA for High-Speed, Extreme Low-Light, and 3D Dynamic Manipulation},
   author={Wang, Zizhe and Huang, Yi and Deng, Jia and Li, Jianing},
-  journal={arXiv preprint},
-  year={2026}
+  journal={arXiv preprint arXiv:2612.14717},
+  year={2026},
+  url={https://arxiv.org/abs/2612.14717}
 }
 ```
