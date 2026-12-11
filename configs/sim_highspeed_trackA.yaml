@@ -1,0 +1,66 @@
+# V3 Track A: High-Speed Dynamic Interception & Extreme Low-Light Benchmark (Color-Agnostic)
+# Highlights Prophesee EVK4's unique physical advantages:
+#   1. High-speed motion (0.15 -> 0.70 m/s) with realistic 32ms RGB shutter motion blur
+#   2. Extreme low light (0.05x - 0.12x illumination) where RGB SNR collapses while EVK4 HDR stays crisp
+#   3. Neutral-gray geometric objects (block / cylinder) -> de-emphasizes color, focuses on dynamics!
+
+sim:
+  control_hz: 20               # Policy control frequency (50 ms per step)
+  physics_hz: 500              # MuJoCo physics frequency (2 ms per step)
+  subframe_hz: 500             # 500 Hz subframe rendering -> 1.4 mm/frame even at 0.70 m/s!
+  max_episode_steps: 70        # 3.5 seconds max per episode at 20 Hz
+  image_width: 256
+  image_height: 256
+
+cameras:
+  # Elevated front-top view: zero wrist occlusion during descent, full conveyor visibility
+  rgb_pos: [1.02, 0.00, 0.86]
+  rgb_lookat: [0.47, 0.00, 0.03]
+  fovy: 50.0
+  event_stereo_offset_m: [0.0, 0.0, 0.0]
+
+rgb_sensor:
+  exposure_ms: 32.0            # Realistic 30fps shutter -> strong motion blur at 0.35-0.70 m/s
+  light_scale: 1.0
+  read_noise_std: 0.015        # Realistic sensor readout noise (visible in dark scenes)
+
+event_sensor:
+  # Prophesee EVK4 high-dynamic-range event camera parameters
+  c_pos: 0.20
+  c_neg: 0.20
+  c_std: 0.02
+  log_eps: 0.008               # High dynamic range (~120 dB) preserves contrast down to 0.05x light!
+  refractory_ms: 0.8
+  noise_rate_hz: 0.3
+  num_voxel_bins: 5
+
+task:
+  single_object_mode: true     # Track A: 1 moving neutral-gray geometric object per episode
+  objects:
+    - name: "gray_block"
+      shape: "box"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.025, 0.025, 0.025]
+      prompt: "intercept the moving block"
+    - name: "gray_cylinder"
+      shape: "cylinder"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.023, 0.028]
+      prompt: "intercept the moving cylinder"
+
+  tiers:
+    T1_medium_blur:
+      speed_range: [0.15, 0.32]
+      trajectory: "linear"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    T2_highspeed_blur:
+      speed_range: [0.35, 0.65]
+      trajectory: "linear"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    T3_highspeed_dark:
+      speed_range: [0.25, 0.55]
+      trajectory: "curved_accel"
+      exposure_ms: 32.0
+      light_scale: 0.06

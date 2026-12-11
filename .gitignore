@@ -1,0 +1,32 @@
+# Datasets, checkpoints, and large artifacts (root-anchored so src/data/ is tracked!)
+/data/
+/outputs/
+/assets/
+*.pt
+*.pth
+*.ckpt
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.mp4
+*.avi
+*.mov
+*.zip
+*.tar.gz
+
+# Paper build sources/binaries (keep docs/figures/ for README visuals)
+/paper/
+docs/RESEARCH_REPORT_AND_PAPER_DRAFT.md
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.vscode/
+.idea/
+.DS_Store
+*.log

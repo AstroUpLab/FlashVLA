@@ -1,0 +1,69 @@
+# Configuration for Small-Scale Validation: Event-VLA Dynamic Semantic Grasping
+
+sim:
+  control_hz: 20               # Policy control frequency (50 ms per step)
+  physics_hz: 500              # MuJoCo physics step frequency (2 ms per step)
+  subframe_hz: 250             # Sub-frame rendering frequency for blur & events (4 ms; 12-13 subframes per control step)
+  max_episode_steps: 120       # 6.0 seconds max per episode at 20 Hz
+  image_width: 256
+  image_height: 256
+
+cameras:
+  # Front-top angled third-person rig (matches real tripod RGB + Prophesee EVK4 facing Franka FR3)
+  # Wide view showing full conveyor span y in [-0.45, +0.45], all 3 objects, and gripper Z-height.
+  # Set event_stereo_offset_m to [0.0, 0.06, 0.0] to test non-co-located RGB + EVK4 rig!
+  rgb_pos: [1.18, 0.00, 0.68]
+  rgb_lookat: [0.46, 0.00, 0.05]
+  fovy: 52.0
+  event_stereo_offset_m: [0.0, 0.0, 0.0]
+
+rgb_sensor:
+  exposure_ms: 28.0            # Shutter exposure window integrated from subframes (causes motion blur)
+  light_scale: 1.0             # 1.0 = normal illumination; 0.15 = dark scene
+  read_noise_std: 0.012        # Gaussian sensor noise (0..1 scale)
+
+event_sensor:
+  # Prophesee EVK4-inspired contrast sensitivity & noise parameters
+  c_pos: 0.20                  # Positive log-intensity contrast threshold
+  c_neg: 0.20                  # Negative log-intensity contrast threshold
+  c_std: 0.02                  # Per-pixel threshold mismatch std
+  log_eps: 0.02                # Dark-current floor (high dynamic range vs RGB)
+  refractory_ms: 1.0           # Minimum inter-event time per pixel
+  noise_rate_hz: 0.3           # Sparse background activity noise per pixel
+  num_voxel_bins: 5            # Temporal bins within each control window
+
+task:
+  objects:
+    - name: "red_cube"
+      shape: "box"
+      color: [0.95, 0.20, 0.18, 1.0]
+      size: [0.024, 0.024, 0.024]
+      prompt: "grasp the moving red cube"
+    - name: "blue_cylinder"
+      shape: "cylinder"
+      color: [0.18, 0.62, 0.98, 1.0]
+      size: [0.022, 0.028]
+      prompt: "grasp the moving blue cylinder"
+    - name: "green_box"
+      shape: "box"
+      color: [0.22, 0.90, 0.30, 1.0]
+      size: [0.026, 0.022, 0.024]
+      prompt: "grasp the moving green block"
+
+  # Difficulty presets (L1 / L2 / L3)
+  tiers:
+    L1_slow_clean:
+      speed_range: [0.06, 0.12]
+      trajectory: "linear"
+      exposure_ms: 8.0
+      light_scale: 1.0
+    L2_fast_blur:
+      speed_range: [0.22, 0.45]
+      trajectory: "linear"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    L3_accel_dark:
+      speed_range: [0.20, 0.42]
+      trajectory: "curved_accel"
+      exposure_ms: 32.0
+      light_scale: 0.18

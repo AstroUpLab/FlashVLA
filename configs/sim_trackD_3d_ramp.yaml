@@ -1,0 +1,68 @@
+# ICML 2027 Track D: 3D Non-Planar Gravity-Accelerated Inclined Ramp Interception (50 Hz)
+# Zero artificial conveyor forces: objects accelerate down a 10-degree 3D inclined plane
+# strictly under real MuJoCo 3D gravity (g = 9.81 m/s^2) + Coulomb sliding friction, dropping
+# ~140 mm continuously in Z while accelerating from 0.15 m/s -> 0.72 m/s across the grasp zone.
+
+sim:
+  control_hz: 50
+  rgb_hz: 25
+  physics_hz: 500
+  subframe_hz: 500
+  max_episode_steps: 150
+  image_width: 256
+  image_height: 256
+
+cameras:
+  rgb_pos: [1.06, 0.00, 0.90]
+  rgb_lookat: [0.47, 0.00, 0.11]
+  fovy: 50.0
+  event_stereo_offset_m: [0.0, 0.0, 0.0]
+
+rgb_sensor:
+  exposure_ms: 32.0
+  light_scale: 1.0
+  read_noise_std: 0.015
+
+event_sensor:
+  c_pos: 0.20
+  c_neg: 0.20
+  c_std: 0.02
+  log_eps: 0.008
+  refractory_ms: 0.8
+  noise_rate_hz: 0.3
+  num_voxel_bins: 5
+
+task:
+  single_object_mode: true
+  ramp_3d_mode: true
+  ramp_angle_deg: 10.0
+  ramp_z_center: 0.115
+  ramp_friction: 0.10
+  objects:
+    - name: "gray_block"
+      shape: "box"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.025, 0.025, 0.025]
+      prompt: "catch the falling block on the ramp"
+    - name: "gray_cylinder"
+      shape: "cylinder"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.023, 0.028]
+      prompt: "catch the falling cylinder on the ramp"
+
+  tiers:
+    D1_ramp_3d_bright:
+      speed_range: [0.10, 0.28]
+      trajectory: "ramp_3d"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    D2_ramp_3d_fast:
+      speed_range: [0.30, 0.52]
+      trajectory: "ramp_3d"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    D3_ramp_3d_dark:
+      speed_range: [0.15, 0.42]
+      trajectory: "ramp_3d"
+      exposure_ms: 32.0
+      light_scale: 0.05

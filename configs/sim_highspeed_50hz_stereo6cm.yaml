@@ -1,0 +1,60 @@
+# Track A 50 Hz with 6.0 cm Side-by-Side Tripod EVK4 Stereo Baseline (Sim-to-Real Rig)
+sim:
+  control_hz: 50
+  rgb_hz: 25
+  physics_hz: 500
+  subframe_hz: 500
+  max_episode_steps: 130
+  image_width: 256
+  image_height: 256
+
+cameras:
+  rgb_pos: [1.02, 0.00, 0.86]
+  rgb_lookat: [0.47, 0.00, 0.03]
+  fovy: 50.0
+  event_stereo_offset_m: [0.0, 0.06, 0.0]
+
+rgb_sensor:
+  exposure_ms: 32.0
+  light_scale: 1.0
+  read_noise_std: 0.015
+
+event_sensor:
+  c_pos: 0.20
+  c_neg: 0.20
+  c_std: 0.02
+  log_eps: 0.008
+  refractory_ms: 0.8
+  noise_rate_hz: 0.3
+  num_voxel_bins: 5
+
+task:
+  single_object_mode: true
+  objects:
+    - name: "gray_block"
+      shape: "box"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.025, 0.025, 0.025]
+      prompt: "intercept the moving block"
+    - name: "gray_cylinder"
+      shape: "cylinder"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.023, 0.028]
+      prompt: "intercept the moving cylinder"
+
+  tiers:
+    T1_medium_blur:
+      speed_range: [0.15, 0.35]
+      trajectory: "linear"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    T2_highspeed_blur:
+      speed_range: [0.40, 0.72]
+      trajectory: "linear"
+      exposure_ms: 32.0
+      light_scale: 1.0
+    T3_highspeed_dark:
+      speed_range: [0.25, 0.60]
+      trajectory: "curved_accel"
+      exposure_ms: 32.0
+      light_scale: 0.05

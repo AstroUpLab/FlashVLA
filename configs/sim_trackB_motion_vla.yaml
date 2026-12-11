@@ -1,0 +1,70 @@
+# RSS 2027 Track B: Motion-Semantic Multi-Object VLA Benchmark (Zero Color / Shape Shortcuts!)
+# Two visually IDENTICAL neutral-gray cubes move simultaneously on separate non-colliding X-lanes:
+#   - Speed comparison episodes:  "catch the faster moving block" / "catch the slower moving block"
+#   - Direction comparison episodes: "grasp the block moving right" / "grasp the block moving left"
+# Single-frame RGB is mathematically blind to both speed & direction; RGB+Flow collapses under
+# 32ms motion blur & 0.05x darkness; FlashVLA binds EVK4 5-bin voxel dynamics directly to language!
+
+sim:
+  control_hz: 50
+  rgb_hz: 25
+  physics_hz: 500
+  subframe_hz: 500
+  max_episode_steps: 135       # 2.7 seconds max per episode at 50 Hz
+  image_width: 256
+  image_height: 256
+
+cameras:
+  rgb_pos: [1.02, 0.00, 0.86]
+  rgb_lookat: [0.47, 0.00, 0.03]
+  fovy: 50.0
+  event_stereo_offset_m: [0.0, 0.0, 0.0]
+
+rgb_sensor:
+  exposure_ms: 32.0
+  light_scale: 1.0
+  read_noise_std: 0.015
+
+event_sensor:
+  c_pos: 0.20
+  c_neg: 0.20
+  c_std: 0.02
+  log_eps: 0.008
+  refractory_ms: 0.8
+  noise_rate_hz: 0.3
+  num_voxel_bins: 5
+
+task:
+  single_object_mode: false
+  motion_semantic_mode: true   # Track B: 2 identical gray cubes distinguished PURELY by motion!
+  objects:
+    - name: "block_a"
+      shape: "box"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.025, 0.025, 0.025]
+      prompt: "catch the faster moving block"
+    - name: "block_b"
+      shape: "box"
+      color: [0.84, 0.85, 0.87, 1.0]
+      size: [0.025, 0.025, 0.025]
+      prompt: "catch the slower moving block"
+
+  tiers:
+    B1_speed_bright:
+      subtask: "speed_compare"
+      slow_speed_range: [0.14, 0.22]
+      fast_speed_range: [0.44, 0.64]
+      exposure_ms: 32.0
+      light_scale: 1.0
+    B2_dir_bright:
+      subtask: "dir_compare"
+      speed_range: [0.32, 0.58]
+      exposure_ms: 32.0
+      light_scale: 1.0
+    B3_motion_dark:
+      subtask: "mixed"
+      slow_speed_range: [0.14, 0.22]
+      fast_speed_range: [0.42, 0.60]
+      speed_range: [0.30, 0.54]
+      exposure_ms: 32.0
+      light_scale: 0.05
